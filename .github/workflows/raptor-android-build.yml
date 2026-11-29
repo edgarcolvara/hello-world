@@ -42,7 +42,7 @@ jobs:
           from pathlib import Path
           p = Path("app/src/main/java/com/raptor/livewallpaper/RaptorWallpaperService.java")
           s = p.read_text()
-          s = s.replace("import com.google.android.filament.Engine;\\n", "")
+          s = s.replace("import com.google.android.filament.Engine;", "")
           s = s.replace("public Engine onCreateEngine()", "public WallpaperService.Engine onCreateEngine()")
           s = s.replace("extends Engine implements SensorEventListener", "extends WallpaperService.Engine implements SensorEventListener")
           s = s.replace("private Engine filamentEngine;", "private com.google.android.filament.Engine filamentEngine;")
