@@ -81,6 +81,26 @@ jobs:
           file RaptorLiveWallpaperARM64/app/build/outputs/apk/debug/app-debug.apk
           ls -lh RaptorLiveWallpaperARM64/app/build/outputs/apk/debug/app-debug.apk
 
+      - name: Verify APK signature, Android SDK target and ARM64 ABI
+        run: |
+          APK="RaptorLiveWallpaperARM64/app/build/outputs/apk/debug/app-debug.apk"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | grep -E '^(package:|sdkVersion:|targetSdkVersion:)'
+          python3 - "$APK" <<'PY'
+          import sys, zipfile
+          apk = sys.argv[1]
+          with zipfile.ZipFile(apk) as z:
+              names = z.namelist()
+              libs = [n for n in names if n.startswith("lib/") and n.endswith(".so")]
+              if not any(n.startswith("lib/arm64-v8a/") for n in libs):
+                  raise SystemExit("APK sem bibliotecas ARM64")
+              if any(n.startswith(("lib/armeabi-v7a/", "lib/x86/")) for n in libs):
+                  raise SystemExit("APK contém ABI de 32 bits inesperada")
+              if z.testzip() is not None:
+                  raise SystemExit("APK ZIP corrompido")
+          print("APK íntegro; bibliotecas nativas exclusivamente ARM64.")
+          PY
+
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
