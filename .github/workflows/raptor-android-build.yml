@@ -53,11 +53,13 @@ jobs:
           s = s.replace("extends Engine implements SensorEventListener", "extends WallpaperService.Engine implements SensorEventListener")
           s = s.replace("private Engine filamentEngine;", "private com.google.android.filament.Engine filamentEngine;")
           s = s.replace("filamentEngine = Engine.create();", "filamentEngine = com.google.android.filament.Engine.create();")
+          s = s.replace("filamentEngine.destroyLightComponent(sunEntity);", "filamentEngine.getLightManager().destroy(sunEntity);")
           required = [
               "public WallpaperService.Engine onCreateEngine()",
               "extends WallpaperService.Engine implements SensorEventListener",
               "private com.google.android.filament.Engine filamentEngine;",
               "filamentEngine = com.google.android.filament.Engine.create();",
+              "filamentEngine.getLightManager().destroy(sunEntity);",
           ]
           for item in required:
               if item not in s:
