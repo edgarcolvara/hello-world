@@ -30,8 +30,12 @@ jobs:
         with:
           packages: platform-tools
 
-      - name: Install Android SDK 37 and build tools
-        run: sdkmanager --install "platforms;android-37" "build-tools;36.0.0"
+      - name: Install Android SDK 37.0 and build tools
+        run: |
+          sdkmanager --install "platforms;android-37.0" "build-tools;36.0.0"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          test -d "${SDK_ROOT}/platforms/android-37.0"
+          ln -sfn android-37.0 "${SDK_ROOT}/platforms/android-37"
 
       - name: Extract Raptor project archive
         run: unzip -q Raptor-Live-Wallpaper-ARM64-Project.zip -d .
