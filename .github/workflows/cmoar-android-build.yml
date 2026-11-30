@@ -1,0 +1,78 @@
+name: Build Cmoar VR Cinema (Android 17)
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'CmoarCardboardCinema/**'
+      - '.github/workflows/cmoar-android-build.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Install Android 17 SDK and build tools
+        run: |
+          sdkmanager --install "platforms;android-37.0" "build-tools;36.0.0"
+          SDK_ROOT="${ANDROID_HOME:-${ANDROID_SDK_ROOT}}"
+          test -d "${SDK_ROOT}/platforms/android-37.0"
+          ln -sfn android-37.0 "${SDK_ROOT}/platforms/android-37"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: '9.6.0'
+
+      - name: Build APK
+        run: gradle -p CmoarCardboardCinema --no-daemon --stacktrace assembleDebug
+
+      - name: Verify APK, signature and Android target
+        run: |
+          APK="CmoarCardboardCinema/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose "$APK"
+          "$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK" | tee /tmp/badging.txt
+          grep -q "targetSdkVersion:'37'" /tmp/badging.txt
+          grep -q "package: name='com.Cmoar.CmoarVirtualCinemaPro'" /tmp/badging.txt
+          python3 - "$APK" <<'PY'
+          import sys, zipfile
+          apk = sys.argv[1]
+          with zipfile.ZipFile(apk) as z:
+              names = z.namelist()
+              if z.testzip() is not None:
+                  raise SystemExit("APK ZIP corrompido")
+              native = [n for n in names if n.startswith("lib/") and n.endswith(".so")]
+              if any(n.startswith(("lib/armeabi-v7a/", "lib/x86/")) for n in native):
+                  raise SystemExit("Foram encontradas bibliotecas de 32 bits")
+              if "assets/index.html" not in names:
+                  raise SystemExit("Interface HTML não incluída")
+          print("APK íntegro, assinado, target API 37 e sem dependências nativas de 32 bits.")
+          PY
+          ls -lh "$APK"
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Cmoar-VR-Cinema-Android17
+          path: CmoarCardboardCinema/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
