@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#090b13"><title>Cmoar VR Cinema</title>
+<style>
+:root{--bg:#090b13;--panel:#151827;--panel2:#1d2235;--text:#f4f2fb;--muted:#a8acc2;--pink:#ee527f;--violet:#8d7aff;--gold:#d8b27b}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 70% 0,#272044 0,#090b13 54%);color:var(--text);font:15px system-ui,-apple-system,Roboto,sans-serif}
+main{max-width:760px;margin:auto;padding:20px 16px 36px}.brand{display:flex;align-items:center;gap:12px;margin:6px 0 22px}.mark{width:44px;height:44px;border-radius:14px;background:linear-gradient(145deg,var(--pink),var(--violet));display:grid;place-items:center;font-size:23px;box-shadow:0 8px 26px #8d7aff55}.brand b{display:block;letter-spacing:.13em;font-size:13px}.brand small{color:var(--muted);font-size:11px}.hero{padding:23px 20px;border:1px solid #ffffff18;border-radius:22px;background:linear-gradient(130deg,#241a38dd,#151b30ee);overflow:hidden;position:relative}.eyebrow{font-size:10px;letter-spacing:.19em;color:#e5b7d0;text-transform:uppercase}.hero h1{font-size:29px;line-height:1.08;margin:10px 0}.hero p{color:#c3bfd5;line-height:1.5;font-size:13px;max-width:420px}.hero .orb{position:absolute;width:180px;height:180px;border-radius:50%;right:-40px;top:-35px;background:radial-gradient(circle at 35% 35%,#fff8,#9a80ff77 18%,#5a3d8b22 60%,transparent 72%);filter:blur(2px);pointer-events:none}
+.head{display:flex;justify-content:space-between;align-items:center;margin:22px 2px 9px;font-size:13px}.head span{color:var(--muted);font-size:11px}.panel{padding:15px;border:1px solid #ffffff16;border-radius:18px;background:linear-gradient(145deg,#171b2b,#101421);box-shadow:0 10px 30px #0003}.fileRow{display:flex;align-items:center;gap:10px}.fileIcon{width:40px;height:40px;border-radius:12px;background:#28213d;display:grid;place-items:center;color:#e6c6ff;font-size:20px}.fileText{min-width:0;flex:1}.fileText b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}.fileText small{color:var(--muted);font-size:11px}.btn{border:1px solid #ffffff22;border-radius:12px;padding:11px 13px;background:#282d42;color:var(--text);font-weight:650;font-size:12px}.btn.primary{border:0;background:linear-gradient(110deg,var(--pink),#8d70e8);color:white}.btn:disabled{opacity:.35}.btn.full{width:100%;margin-top:11px}.btnRow{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}.btnRow .btn{flex:1;min-width:105px}input[type=file]{display:none}video{display:none;width:100%;max-height:210px;background:#000;border-radius:12px;margin-top:13px}.fields{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}.field label{display:block;color:var(--muted);font-size:11px;margin:0 0 6px}.field select{width:100%;padding:11px;border:1px solid #ffffff20;border-radius:11px;background:#20253a;color:white;font-size:12px}.status{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:11px;margin-top:13px}.dot{width:7px;height:7px;border-radius:50%;background:#7b8098}.dot.ok{background:#5ad39c;box-shadow:0 0 10px #5ad39c}.note{font-size:11px;color:#9298b1;line-height:1.5;margin:12px 1px 0}
+#vrStage{display:none;position:fixed;inset:0;background:#000;z-index:10}#vrCanvas{width:100%;height:100%;display:block;touch-action:none}.hud{position:absolute;top:env(safe-area-inset-top,10px);left:0;right:0;display:flex;justify-content:space-between;padding:10px 14px;pointer-events:none}.hud button{pointer-events:auto;background:#111b;color:white;border:1px solid #ffffff44;border-radius:22px;padding:9px 14px;font-size:12px}.center{position:absolute;left:50%;top:50%;width:2px;height:2px;background:#ffffff88;transform:translate(-50%,-50%);pointer-events:none}.hint{position:absolute;bottom:env(safe-area-inset-bottom,12px);left:0;right:0;text-align:center;color:#ffffff99;font-size:10px;text-shadow:0 1px 4px #000;pointer-events:none}
+#toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#292c40;color:#fff;padding:11px 16px;border-radius:12px;font-size:12px;opacity:0;transition:opacity .2s;z-index:30;max-width:90%;text-align:center}#toast.show{opacity:1}
+@media(min-width:600px){main{padding-top:32px}.hero h1{font-size:36px}}
+</style></head>
+<body>
+<main id="home">
+  <div class="brand"><div class="mark">◉</div><div><b>CMOAR VR CINEMA</b><small>Cardboard edition · reconstrução independente</small></div></div>
+  <section class="hero"><div class="orb"></div><div class="eyebrow">A tua sala de cinema virtual</div><h1>Entra no teu<br>cinema imersivo.</h1><p>Importa o pacote de recursos, escolhe um filme e coloca o Galaxy S25 Ultra nos teus óculos Google Cardboard.</p></section>
+  <div class="head"><strong>1 · Recursos e filme</strong><span>OBB ou vídeo local</span></div>
+  <section class="panel">
+    <div class="fileRow"><div class="fileIcon">▣</div><div class="fileText"><b id="fileTitle">Nenhum vídeo carregado</b><small id="fileMeta">Importa o OBB para carregar a demonstração 3D SBS</small></div><button class="btn" id="chooseBtn">Abrir vídeo</button></div>
+    <input id="fileInput" type="file" accept="video/*">
+    <video id="video" controls playsinline preload="metadata"></video>
+    <button class="btn full" id="obbBtn">⇩ Importar OBB / ZIP do Cmoar</button>
+    <div class="fields">
+      <div class="field"><label for="mode">Formato do vídeo</label><select id="mode"><option value="sbs">3D lado a lado (SBS)</option><option value="2d">2D normal</option><option value="ou">3D cima / baixo</option></select></div>
+      <div class="field"><label for="size">Ecrã virtual</label><select id="size"><option value="medium">Cinema</option><option value="large">Ecrã gigante</option><option value="small">Ecrã confortável</option></select></div>
+    </div>
+    <div class="btnRow"><button class="btn" id="play" disabled>▶ Reproduzir</button><button class="btn" id="pause" disabled>Ⅱ Pausar</button><button class="btn primary" id="vr" disabled>◉ Entrar no Cardboard</button></div>
+    <div class="status"><span class="dot" id="dot"></span><span id="sensorStatus">Sensores prontos · ativa o Cardboard para iniciar</span></div>
+    <p class="note">O pacote OBB compatível inclui o vídeo de demonstração 3D recuperado do arquivo original. Também podes abrir MP4, incluindo vídeos 2D, SBS e cima/baixo. A reprodução depende dos codecs suportados pelo Android.</p>
+  </section>
+  <div class="head"><strong>2 · Ajustes</strong><span>Durante a sessão</span></div>
+  <section class="panel">
+    <div class="fields"><div class="field"><label for="distortion">Correção de lente</label><select id="distortion"><option value="0">Desligada</option><option value=".08">Suave</option><option value=".15" selected>Normal</option></select></div><div class="field"><label for="brightness">Brilho</label><select id="brightness"><option value=".85">Suave</option><option value="1" selected>Normal</option><option value="1.2">Claro</option></select></div></div>
+    <p class="note">O acompanhamento da cabeça usa o sensor de rotação do telemóvel. A correção ótica é genérica; não inclui calibração QR específica do visor.</p>
+  </section>
+  <p class="note" style="text-align:center;margin:18px 0">Reconstrução independente. Não contém o motor Unity original nem os ambientes proprietários recuperados integralmente.</p>
+</main>
+<div id="vrStage"><canvas id="vrCanvas"></canvas><div class="hud"><button id="exit">✕ Sair</button><button id="recenter">◎ Recentrar</button></div><div class="center"></div><div class="hint">Toque no ecrã para reproduzir / pausar · Voltar para sair</div></div>
+<div id="toast"></div>
+<script>
+(function(){
+'use strict';
+const $=id=>document.getElementById(id), video=$('video'), canvas=$('vrCanvas'), stage=$('vrStage');
+let objectUrl=null, raf=0, vrMode=false, yaw=0,pitch=0,roll=0,baseYaw=null,basePitch=null,sensorSeen=false,lastToast=0;
+const ctx=canvas.getContext('2d',{alpha:false});
+function toast(s){const t=$('toast');t.textContent=s;t.classList.add('show');clearTimeout(lastToast);lastToast=setTimeout(()=>t.classList.remove('show'),2600)}
+function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
+function setButtons(){const ok=!!video.src;$('play').disabled=!ok;$('pause').disabled=!ok;$('vr').disabled=!ok}
+function setVideo(src,name,meta){if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null}video.src=src;video.load();video.style.display='block';$('fileTitle').textContent=name;$('fileMeta').textContent=meta||'Vídeo carregado';setButtons()}
+$('chooseBtn').onclick=()=>$('fileInput').click();
+$('fileInput').onchange=()=>{const f=$('fileInput').files&&$('fileInput').files[0];if(!f)return;objectUrl=URL.createObjectURL(f);setVideo(objectUrl,f.name,(f.size/1048576).toFixed(1)+' MB · vídeo local');toast('Vídeo carregado')};
+$('obbBtn').onclick=()=>{if(window.CmoarNative&&CmoarNative.importObb)CmoarNative.importObb();else toast('Importação OBB disponível na aplicação Android')};
+$('play').onclick=()=>video.play().catch(()=>toast('Não foi possível reproduzir este formato.'));
+$('pause').onclick=()=>video.pause();
+video.onloadedmetadata=()=>{$('fileMeta').textContent=video.videoWidth+' × '+video.videoHeight+' · '+(video.duration?Math.floor(video.duration/60)+':'+String(Math.floor(video.duration%60)).padStart(2,'0'):'vídeo');setButtons()};
+video.onerror=()=>toast('Codec não suportado. Experimenta MP4 H.264.');
+window.loadObbVideo=function(uri){setVideo(uri,'Demonstração original Cmoar · 3D SBS','Extraído do OBB · H.264');$('mode').value='sbs';toast('Vídeo 3D do OBB carregado');};
+window.showNativeMessage=toast;
+window.setNativeOrientation=function(y,p,r){sensorSeen=true;yaw=y;pitch=p;roll=r;$('dot').classList.add('ok');$('sensorStatus').textContent='Sensor de rotação ativo · move a cabeça'};
+window.addEventListener('deviceorientation',e=>{if(window.CmoarNative||e.alpha==null)return;sensorSeen=true;yaw=e.alpha;pitch=e.beta||0;roll=e.gamma||0});
+function recenter(){baseYaw=yaw;basePitch=pitch;toast('Vista recentrada');if(window.CmoarNative&&CmoarNative.vibrate)CmoarNative.vibrate()}
+function enter(){if(!video.src)return;vrMode=true;$('home').style.display='none';stage.style.display='block';baseYaw=yaw;basePitch=pitch;if(window.CmoarNative&&CmoarNative.setVrMode)CmoarNative.setVrMode(true);try{if(screen.orientation&&screen.orientation.lock)screen.orientation.lock('landscape').catch(()=>{})}catch(e){}video.play().catch(()=>{});resize();raf=requestAnimationFrame(render)}
+function exit(){if(!vrMode)return;vrMode=false;cancelAnimationFrame(raf);stage.style.display='none';$('home').style.display='block';if(window.CmoarNative&&CmoarNative.setVrMode)CmoarNative.setVrMode(false);try{if(screen.orientation&&screen.orientation.unlock)screen.orientation.unlock()}catch(e){}}
+$('vr').onclick=enter;$('exit').onclick=exit;$('recenter').onclick=recenter;
+window.exitVr=exit;
+function resize(){const dpr=Math.min(devicePixelRatio||1,1.5);canvas.width=Math.max(2,Math.floor(innerWidth*dpr));canvas.height=Math.max(2,Math.floor(innerHeight*dpr))}
+window.addEventListener('resize',()=>{if(vrMode)resize()});
+let drag=false,px=0,py=0;
+canvas.onpointerdown=e=>{drag=true;px=e.clientX;py=e.clientY};
+canvas.onpointerup=()=>drag=false;
+canvas.onpointermove=e=>{if(drag&&!sensorSeen){yaw+=(e.clientX-px)*.35;pitch=clamp(pitch+(e.clientY-py)*.35,-80,80);px=e.clientX;py=e.clientY}};
+canvas.onclick=()=>{if(video.paused)video.play().catch(()=>{});else video.pause()};
+function rounded(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function eye(x,y,w,h,side){
+ const yr=baseYaw==null?0:clamp(yaw-baseYaw,-70,70),pr=basePitch==null?0:clamp(pitch-basePitch,-50,50);
+ const shiftX=-yr*w*.004,shiftY=pr*h*.003;
+ const bg=ctx.createLinearGradient(x,y,x,y+h);bg.addColorStop(0,'#1d1b32');bg.addColorStop(.55,'#252039');bg.addColorStop(1,'#080a12');ctx.fillStyle=bg;ctx.fillRect(x,y,w,h);
+ ctx.fillStyle='#111327';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w*.88,y+h*.67);ctx.lineTo(x+w*.12,y+h*.67);ctx.closePath();ctx.fill();
+ ctx.fillStyle='#292039';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+w*.14,y+h*.17);ctx.lineTo(x+w*.15,y+h*.7);ctx.lineTo(x,y+h*.83);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(x+w,y);ctx.lineTo(x+w*.86,y+h*.17);ctx.lineTo(x+w*.85,y+h*.7);ctx.lineTo(x+w,y+h*.83);ctx.closePath();ctx.fill();
+ const floor=ctx.createLinearGradient(0,y+h*.65,0,y+h);floor.addColorStop(0,'#2a1c35');floor.addColorStop(1,'#080910');ctx.fillStyle=floor;ctx.beginPath();ctx.moveTo(x+w*.12,y+h*.65);ctx.lineTo(x+w*.88,y+h*.65);ctx.lineTo(x+w,y+h);ctx.lineTo(x,y+h);ctx.closePath();ctx.fill();
+ for(let s=0;s<2;s++){const lx=s?x+w*.91:x+w*.09;ctx.fillStyle='#e7c78c';ctx.shadowColor='#e7c78c';ctx.shadowBlur=15;ctx.fillRect(lx-2,y+h*.3,4,h*.12);ctx.shadowBlur=0}
+ const scale=$('size').value==='large'?1.1:$('size').value==='small'?.82:1,sw=w*.72*scale,sh=Math.min(h*.45*scale,sw*.58),cx=x+w*.5+shiftX,cy=y+h*.39+shiftY,left=cx-sw/2,top=cy-sh/2;
+ ctx.save();ctx.shadowColor='#000';ctx.shadowBlur=22;ctx.fillStyle='#05050b';rounded(ctx,left-10,top-10,sw+20,sh+20,7);ctx.fill();ctx.restore();ctx.strokeStyle='#c69c61';ctx.lineWidth=3;rounded(ctx,left-5,top-5,sw+10,sh+10,5);ctx.stroke();ctx.fillStyle='#4b1730';ctx.fillRect(left-8,top-8,sw+16,Math.max(7,h*.024));ctx.fillRect(left-8,top+sh+1,sw+16,Math.max(7,h*.024));ctx.fillStyle='#000';ctx.fillRect(left,top,sw,sh);
+ if(video.readyState>=2&&video.videoWidth>0){
+  let sx=0,sy=0,vw=video.videoWidth,vh=video.videoHeight,mode=$('mode').value;
+  if(mode==='sbs'){vw=video.videoWidth/2;sx=side<0?0:vw}
+  else if(mode==='ou'){vh=video.videoHeight/2;sy=side<0?0:vh}
+  const ar=vw/vh,tr=sw/sh;let dw=sw,dh=sh,dx=left,dy=top;if(ar>tr){dh=sw/ar;dy=top+(sh-dh)/2}else{dw=sh*ar;dx=left+(sw-dw)/2}
+  try{ctx.filter='brightness('+$('brightness').value+')';ctx.drawImage(video,sx,sy,vw,vh,dx,dy,dw,dh);ctx.filter='none'}catch(e){ctx.filter='none'}
+ }else{ctx.fillStyle='#222033';ctx.fillRect(left,top,sw,sh);ctx.fillStyle='#d9c9ee';ctx.font='bold '+Math.max(12,w*.04)+'px system-ui';ctx.textAlign='center';ctx.fillText('CMOAR VIRTUAL CINEMA',cx,cy)}
+ for(let r=0;r<3;r++){const yy=y+h*(.76+r*.08),rw=w*(.62+r*.13),rh=h*.06,xx=x+(w-rw)/2;ctx.fillStyle=r===0?'#51213b':'#35172a';rounded(ctx,xx,yy,rw,rh,rh*.35);ctx.fill();ctx.fillStyle='#773b56';rounded(ctx,xx,yy-rh*.22,rw,rh*.62,rh*.3);ctx.fill()}
+ const vignette=ctx.createRadialGradient(x+w/2,y+h/2,h*.2,x+w/2,y+h/2,h*.78);vignette.addColorStop(0,'#0000');vignette.addColorStop(1,'#0009');ctx.fillStyle=vignette;ctx.fillRect(x,y,w,h);
+}
+function render(){if(!vrMode)return;const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);eye(0,0,w/2,h,-1);eye(w/2,0,w/2,h,1);raf=requestAnimationFrame(render)}
+function init(){setButtons();resize()}
+video.addEventListener('loadeddata',()=>{if(vrMode)render()});
+window.addEventListener('pagehide',()=>{if(objectUrl)URL.revokeObjectURL(objectUrl)});
+init();
+})();
+</script>
+</body></html>
